@@ -3,6 +3,7 @@ import { UsersService } from '../users/users.service';
 import { JwtService, JwtSignOptions } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
+import { UserRole } from '../users/entities/user-role.enum';
 
 @Injectable()
 export class AuthService {
@@ -26,7 +27,7 @@ export class AuthService {
       throw new UnauthorizedException('Hibás email vagy jelszó');
     }
 
-    return this.generateTokens(user.id, user.email);
+    return this.generateTokens(user.id, user.email, user.role);
   }
 
   async refresh(
@@ -46,14 +47,15 @@ export class AuthService {
       throw new UnauthorizedException('Hozzáférés megtagadva');
     }
 
-    return this.generateTokens(user.id, user.email);
+    return this.generateTokens(user.id, user.email, user.role);
   }
 
   private async generateTokens(
     userId: string,
     email: string,
+    role: UserRole,
   ): Promise<{ accessToken: string; refreshToken: string }> {
-    const payload = { sub: userId, email };
+    const payload = { sub: userId, email, role };
 
     const accessToken = await this.jwtService.signAsync(payload);
 

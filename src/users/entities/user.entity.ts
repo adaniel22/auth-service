@@ -1,6 +1,7 @@
 import {
   BeforeCreate,
   Entity,
+  Enum,
   Opt,
   PrimaryKey,
   Property,
@@ -8,6 +9,7 @@ import {
 } from '@mikro-orm/core';
 import { v4 } from 'uuid';
 import * as bcrypt from 'bcrypt';
+import { UserRole } from './user-role.enum';
 
 @Entity()
 export class User {
@@ -21,6 +23,9 @@ export class User {
 
   @Property({ hidden: true, nullable: true })
   refreshTokenHash?: string;
+
+  @Enum(() => UserRole)
+  role: UserRole & Opt = UserRole.USER;
 
   @BeforeCreate()
   async hashPassword(): Promise<void> {
